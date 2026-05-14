@@ -74,6 +74,10 @@ export function useHabits() {
     setHabits((current) => current.map((habit) => (habit.id === id ? { ...habit, ...input } : habit)));
   }
 
+  function setReminderForAll(time: string) {
+    setHabits((current) => current.map((habit) => ({ ...habit, reminderTime: time || undefined })));
+  }
+
   function deleteHabit(id: string) {
     setHabits((current) => current.filter((habit) => habit.id !== id));
     setHistory((current) => {
@@ -134,6 +138,7 @@ export function useHabits() {
     deleteHabit,
     toggleHabit,
     setNote,
+    setReminderForAll,
     toggleDarkMode,
     toggleNotifications,
     resetDemoData,

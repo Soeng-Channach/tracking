@@ -61,6 +61,7 @@ export default function App() {
             onReset={habitStore.resetDemoData}
             notificationsEnabled={habitStore.settings.notificationsEnabled}
             onToggleNotifications={habitStore.toggleNotifications}
+            onSetReminderForAll={habitStore.setReminderForAll}
             habits={habitStore.habits}
             history={habitStore.history}
             notes={habitStore.notes}

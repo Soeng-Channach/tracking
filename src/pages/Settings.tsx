@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Bell, BellOff, Download, Moon, RotateCcw, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { CompletionHistory, CompletionNotes, Habit } from "@/types";
 
@@ -10,12 +11,14 @@ type SettingsProps = {
   onReset: () => void;
   notificationsEnabled: boolean;
   onToggleNotifications: () => void;
+  onSetReminderForAll: (time: string) => void;
   habits: Habit[];
   history: CompletionHistory;
   notes: CompletionNotes;
 };
 
-export function Settings({ darkMode, onToggleDarkMode, onReset, notificationsEnabled, onToggleNotifications, habits, history, notes }: SettingsProps) {
+export function Settings({ darkMode, onToggleDarkMode, onReset, notificationsEnabled, onToggleNotifications, onSetReminderForAll, habits, history, notes }: SettingsProps) {
+  const [bulkTime, setBulkTime] = useState("");
   const [permissionStatus, setPermissionStatus] = useState<NotificationPermission | "unsupported">(
     typeof Notification !== "undefined" ? Notification.permission : "unsupported",
   );
@@ -99,6 +102,28 @@ export function Settings({ darkMode, onToggleDarkMode, onReset, notificationsEna
               Notifications are blocked. Open your browser's site settings and allow notifications for this site.
             </p>
           )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Bulk Reminder</CardTitle>
+          <CardDescription>Set the same reminder time for all {habits.length} habits at once.</CardDescription>
+        </CardHeader>
+        <CardContent className="flex items-center gap-3">
+          <Input
+            type="time"
+            value={bulkTime}
+            onChange={(e) => setBulkTime(e.target.value)}
+            className="w-36"
+          />
+          <Button
+            variant="secondary"
+            disabled={!bulkTime}
+            onClick={() => { onSetReminderForAll(bulkTime); setBulkTime(""); }}
+          >
+            Apply to all
+          </Button>
         </CardContent>
       </Card>
 
