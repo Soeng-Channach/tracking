@@ -1,22 +1,49 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { Check, Flame, MoreVertical, Pencil, Trash2 } from "lucide-react";
+import { Check, Flame, PenLine, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { HabitIcon } from "@/components/HabitIcon";
 import { cn } from "@/utils/cn";
 import { habitStreak, isCompletedToday } from "@/utils/habitStats";
-import type { CompletionHistory, Habit } from "@/types";
+import { toDateKey } from "@/utils/date";
+import type { CompletionHistory, CompletionNotes, Habit } from "@/types";
 
 type HabitCardProps = {
   habit: Habit;
   history: CompletionHistory;
+  notes: CompletionNotes;
   onToggle: (id: string) => void;
   onEdit: (habit: Habit) => void;
   onDelete: (id: string) => void;
+  onSetNote: (habitId: string, dateKey: string, note: string) => void;
 };
 
-export function HabitCard({ habit, history, onToggle, onEdit, onDelete }: HabitCardProps) {
+const CATEGORY_COLORS: Record<string, string> = {
+  Health: "bg-emerald-500/15 text-emerald-400",
+  Learning: "bg-violet-500/15 text-violet-400",
+  Mindfulness: "bg-sky-500/15 text-sky-400",
+  Productivity: "bg-orange-500/15 text-orange-400",
+  Social: "bg-pink-500/15 text-pink-400",
+};
+
+export function HabitCard({ habit, history, notes, onToggle, onEdit, onDelete, onSetNote }: HabitCardProps) {
   const completed = isCompletedToday(habit, history);
   const streak = habitStreak(habit, history);
+  const todayKey = toDateKey();
+  const savedNote = notes[habit.id]?.[todayKey] ?? "";
+  const [showNote, setShowNote] = useState(false);
+  const [noteText, setNoteText] = useState(savedNote);
+
+  function handleNoteBlur() {
+    onSetNote(habit.id, todayKey, noteText.trim());
+  }
+
+  function handleToggle() {
+    onToggle(habit.id);
+    if (!completed) setShowNote(false);
+  }
+
+  const categoryColor = habit.category ? (CATEGORY_COLORS[habit.category] ?? "bg-secondary text-muted-foreground") : null;
 
   return (
     <motion.article
@@ -46,7 +73,7 @@ export function HabitCard({ habit, history, onToggle, onEdit, onDelete }: HabitC
             completed && "scale-105",
           )}
           style={{ backgroundColor: habit.color }}
-          onClick={() => onToggle(habit.id)}
+          onClick={handleToggle}
           aria-label={`Toggle ${habit.name}`}
         >
           {completed ? <Check className="h-6 w-6" /> : <HabitIcon name={habit.icon} className="h-6 w-6" />}
@@ -56,7 +83,14 @@ export function HabitCard({ habit, history, onToggle, onEdit, onDelete }: HabitC
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <h3 className={cn("truncate font-semibold", completed && "text-primary")}>{habit.name}</h3>
-              <p className="mt-1 text-sm capitalize text-muted-foreground">{habit.frequency}</p>
+              <div className="mt-1 flex items-center gap-2">
+                <p className="text-sm capitalize text-muted-foreground">{habit.frequency}</p>
+                {habit.category && categoryColor ? (
+                  <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", categoryColor)}>
+                    {habit.category}
+                  </span>
+                ) : null}
+              </div>
             </div>
             <div className="flex gap-1 opacity-100 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100">
               <Button variant="ghost" size="icon" onClick={() => onEdit(habit)} aria-label="Edit habit">
@@ -71,13 +105,48 @@ export function HabitCard({ habit, history, onToggle, onEdit, onDelete }: HabitC
           <div className="mt-4 flex items-center justify-between">
             <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs font-semibold text-muted-foreground">
               <Flame className="h-3.5 w-3.5 text-orange-400" />
-              {streak} Day Streak
+              {streak} day streak
             </span>
-            <span className="text-xs font-medium text-muted-foreground">{completed ? "Done today" : "Open"}</span>
+            <div className="flex items-center gap-2">
+              {completed && (
+                <button
+                  type="button"
+                  onClick={() => setShowNote((v) => !v)}
+                  className="flex items-center gap-1 rounded-full px-2 py-1 text-xs text-muted-foreground hover:bg-secondary transition"
+                  aria-label="Add note"
+                >
+                  <PenLine className="h-3 w-3" />
+                  {savedNote ? "Note" : "Add note"}
+                </button>
+              )}
+              <span className="text-xs font-medium text-muted-foreground">{completed ? "Done today" : "Open"}</span>
+            </div>
           </div>
+
+          {completed && showNote && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              className="mt-3"
+            >
+              <textarea
+                autoFocus
+                rows={2}
+                value={noteText}
+                onChange={(e) => setNoteText(e.target.value)}
+                onBlur={handleNoteBlur}
+                placeholder="How did it go today?"
+                className="w-full resize-none rounded-xl border border-border bg-secondary/40 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+              />
+            </motion.div>
+          )}
+
+          {completed && !showNote && savedNote && (
+            <p className="mt-2 text-xs text-muted-foreground italic line-clamp-2">"{savedNote}"</p>
+          )}
         </div>
       </div>
-      <MoreVertical className="absolute right-3 top-3 hidden h-4 w-4 text-muted-foreground/40 sm:block" />
     </motion.article>
   );
 }

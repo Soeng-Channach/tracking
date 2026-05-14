@@ -40,10 +40,12 @@ export default function App() {
   const sharedPageProps = {
     habits: habitStore.habits,
     history: habitStore.history,
+    notes: habitStore.notes,
     onToggle: habitStore.toggleHabit,
     onEdit: openEditModal,
     onDelete: habitStore.deleteHabit,
     onAdd: openAddModal,
+    onSetNote: habitStore.setNote,
   };
 
   return (
@@ -53,7 +55,16 @@ export default function App() {
         {page === "habits" ? <Habits {...sharedPageProps} /> : null}
         {page === "statistics" ? <Statistics habits={habitStore.habits} history={habitStore.history} /> : null}
         {page === "settings" ? (
-          <Settings darkMode={habitStore.settings.darkMode} onToggleDarkMode={habitStore.toggleDarkMode} onReset={habitStore.resetDemoData} />
+          <Settings
+            darkMode={habitStore.settings.darkMode}
+            onToggleDarkMode={habitStore.toggleDarkMode}
+            onReset={habitStore.resetDemoData}
+            notificationsEnabled={habitStore.settings.notificationsEnabled}
+            onToggleNotifications={habitStore.toggleNotifications}
+            habits={habitStore.habits}
+            history={habitStore.history}
+            notes={habitStore.notes}
+          />
         ) : null}
       </Layout>
 

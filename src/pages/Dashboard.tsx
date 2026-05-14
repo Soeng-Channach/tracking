@@ -9,19 +9,21 @@ import { EmptyState } from "@/components/EmptyState";
 import { quotes } from "@/data/sampleData";
 import { toDateKey } from "@/utils/date";
 import { completionRate, longestCurrentStreak, todayProgress, weeklyChartData } from "@/utils/habitStats";
-import type { CompletionHistory, Habit } from "@/types";
+import type { CompletionHistory, CompletionNotes, Habit } from "@/types";
 
 type DashboardProps = {
   habits: Habit[];
   history: CompletionHistory;
+  notes: CompletionNotes;
   quoteIndex: number;
   onToggle: (id: string) => void;
   onEdit: (habit: Habit) => void;
   onDelete: (id: string) => void;
   onAdd: () => void;
+  onSetNote: (habitId: string, dateKey: string, note: string) => void;
 };
 
-export function Dashboard({ habits, history, quoteIndex, onToggle, onEdit, onDelete, onAdd }: DashboardProps) {
+export function Dashboard({ habits, history, notes, quoteIndex, onToggle, onEdit, onDelete, onAdd, onSetNote }: DashboardProps) {
   const progress = todayProgress(habits, history);
   const weeklyRate = completionRate(habits, history);
   const streak = longestCurrentStreak(habits, history);
@@ -75,7 +77,7 @@ export function Dashboard({ habits, history, quoteIndex, onToggle, onEdit, onDel
             {habits.length ? (
               <motion.div layout className="grid gap-3 sm:grid-cols-2">
                 {habits.map((habit) => (
-                  <HabitCard key={habit.id} habit={habit} history={history} onToggle={onToggle} onEdit={onEdit} onDelete={onDelete} />
+                  <HabitCard key={habit.id} habit={habit} history={history} notes={notes} onToggle={onToggle} onEdit={onEdit} onDelete={onDelete} onSetNote={onSetNote} />
                 ))}
               </motion.div>
             ) : (

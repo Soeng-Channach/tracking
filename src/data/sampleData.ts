@@ -14,6 +14,8 @@ export const habitColors = [
 
 export const habitIcons = ["Sparkles", "BookOpen", "Dumbbell", "Footprints", "Droplets", "Moon", "Brain", "Coffee", "PenLine"];
 
+export const habitCategories = ["Health", "Learning", "Mindfulness", "Productivity", "Social"];
+
 export const quotes = [
   "Small rituals become the architecture of a larger life.",
   "Consistency is quiet, then suddenly visible.",
@@ -31,6 +33,7 @@ export const sampleHabits: Habit[] = [
     color: "#8b5cf6",
     frequency: "daily",
     createdAt: toDateKey(addDays(today, -18)),
+    category: "Learning",
   },
   {
     id: "habit-workout",
@@ -39,6 +42,8 @@ export const sampleHabits: Habit[] = [
     color: "#22c55e",
     frequency: "weekly",
     createdAt: toDateKey(addDays(today, -24)),
+    targetDays: [1, 3, 5],
+    category: "Health",
   },
   {
     id: "habit-water",
@@ -47,6 +52,7 @@ export const sampleHabits: Habit[] = [
     color: "#06b6d4",
     frequency: "daily",
     createdAt: toDateKey(addDays(today, -30)),
+    category: "Health",
   },
   {
     id: "habit-journal",
@@ -55,6 +61,7 @@ export const sampleHabits: Habit[] = [
     color: "#f97316",
     frequency: "daily",
     createdAt: toDateKey(addDays(today, -12)),
+    category: "Mindfulness",
   },
   {
     id: "habit-running",
@@ -63,6 +70,7 @@ export const sampleHabits: Habit[] = [
     color: "#f43f5e",
     frequency: "daily",
     createdAt: toDateKey(today),
+    category: "Health",
   },
   {
     id: "habit-topik-grammar",
@@ -71,6 +79,7 @@ export const sampleHabits: Habit[] = [
     color: "#a855f7",
     frequency: "daily",
     createdAt: toDateKey(today),
+    category: "Learning",
   },
   {
     id: "habit-topik-vocabulary",
@@ -79,6 +88,7 @@ export const sampleHabits: Habit[] = [
     color: "#14b8a6",
     frequency: "daily",
     createdAt: toDateKey(today),
+    category: "Learning",
   },
 ];
 
@@ -99,4 +109,5 @@ export const sampleHistory: CompletionHistory = sampleHabits.reduce((history, ha
 export const defaultSettings: AppSettings = {
   darkMode: true,
   quoteIndex: 0,
+  notificationsEnabled: false,
 };
